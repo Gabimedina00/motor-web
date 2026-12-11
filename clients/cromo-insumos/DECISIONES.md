@@ -70,3 +70,22 @@ Pendiente:
 - Pedido de Gabriel: todo lo violeta pasa al verde de Cromo `#a8e436` (botones, pedido, atajos de
   categorías, chips elegidos). Texto sobre el verde: `#0e0f12`.
 - El contador del botón "Pedido" ahora es oscuro con número verde, para que se lea sobre el botón verde.
+
+## 2026-12-11 · Panel de ventas
+
+Pedido de Gabriel: una sección de métricas para saber cuánto vende Guillermina, qué productos y
+con qué talles y colores.
+
+- **Carga manual** (decisión de Gabriel): Guillermina elige el insumo de una lista (sale del
+  catálogo, con color y talle) y pone la cantidad y el precio por el que lo vendió. No se registran
+  los pedidos de WhatsApp, porque no todos terminan en venta y el precio final puede cambiar.
+- El precio se completa solo con el de lista (en guantes, el del pack si la cantidad coincide: 3
+  cajas = $ 27.000) y se puede cambiar. Una venta puede tener varios insumos y una nota.
+- Métricas por período (esta semana, este mes, mes pasado, este año, todo): total vendido,
+  cantidad de ventas, promedio por venta, lo más vendido, tabla de cajas por color y talle,
+  combos por talle, compresas por color y mes a mes. Lista de ventas con borrar (pide confirmar)
+  y descarga en planilla para Excel.
+- Está en **cromoinsumos.com/panel**, con contraseña, sin aparecer en buscadores. Los datos se
+  guardan en Cloudflare D1 (gratis). No se guardan datos de clientes.
+- Para activarlo hace falta cargar la contraseña y cambiar el deploy command del Worker
+  (docs/PANEL-VENTAS.md). Sin eso, el sitio sigue igual y el panel avisa que no está configurado.

@@ -465,6 +465,10 @@
           "respuesta"
         ]
       }
+    },
+    "panelVentas": {
+      "default": false,
+      "type": "boolean"
     }
   },
   "required": [
