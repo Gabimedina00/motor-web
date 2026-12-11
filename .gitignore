@@ -5,3 +5,7 @@ test-results/
 playwright-report/
 .DS_Store
 .playwright-mcp/
+
+# Worker local (wrangler dev)
+.dev.vars
+.wrangler/

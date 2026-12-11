@@ -1,0 +1,12 @@
+// Configuración del Worker de Cromo (sitio + panel de ventas). Ver docs/PANEL-VENTAS.md.
+// Comando de deploy en Cloudflare: npx wrangler deploy -c clients/cromo-insumos/wrangler.jsonc
+// Las rutas son relativas a esta carpeta.
+{
+  "name": "motor-web",
+  "main": "../../worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "../../dist/cromo-insumos", "binding": "ASSETS" },
+  // La base de datos de ventas. Si no existe, wrangler la crea en el primer deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "cromo-ventas" }],
+  "observability": { "enabled": true }
+}
