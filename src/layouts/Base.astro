@@ -5,6 +5,13 @@ import { estilosMarca, faviconDe } from '../lib/marca';
 import { horariosSchemaOrg } from '../lib/horarios';
 import { getImage } from 'astro:assets';
 
+interface Props {
+  // Páginas internas (como el panel de ventas): otro título y sin datos para buscadores ni redes.
+  titulo?: string;
+  privada?: boolean;
+}
+const { titulo, privada = false } = Astro.props;
+
 // Imagen para compartir: la de "compartir" si está; si no, la foto de portada.
 const fotoOg = site.compartir ?? (site.hero.foto && site.hero.alt ? { foto: site.hero.foto, alt: site.hero.alt } : undefined);
 const imagenOg = fotoOg ? await getImage({ src: foto(fotoOg.foto), width: 1200, format: 'jpg' }) : undefined;
@@ -49,10 +56,15 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{site.nombre} | {site.rubro}</title>
-    <meta name="description" content={site.descripcion} />
-    <link rel="canonical" href={site.url} />
+    <title>{titulo ?? `${site.nombre} | ${site.rubro}`}</title>
+    {privada ? <meta name="robots" content="noindex, nofollow" /> : (
+      <>
+        <meta name="description" content={site.descripcion} />
+        <link rel="canonical" href={site.url} />
+      </>
+    )}
     <meta name="theme-color" content={(oscuro ? site.marca.tokens.surface : site.marca.tokens.brand) ?? '#2563eb'} />
+    {!privada && (<>
     <meta property="og:type" content="website" />
     <meta property="og:title" content={site.nombre} />
     <meta property="og:description" content={site.descripcion} />
@@ -66,12 +78,13 @@ const jsonLd = {
       </>
     )}
     <meta name="twitter:card" content="summary_large_image" />
+    </>)}
     <link rel="icon" href={favicon} />
     <style is:inline set:html={estilosMarca(site.marca)}></style>
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {!privada && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    {!privada && <a class="saltar" href="#contenido">Saltar al contenido</a>}
     <slot />
     <script>
       // Hace aparecer los .revelar al entrar en pantalla, una sola vez (ver motor.css).

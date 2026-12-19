@@ -70,6 +70,7 @@
     { "titulo": "Revisá tu pedido", "texto": "Elegí envío o retiro coordinado, la localidad y la forma de pago." },
     { "titulo": "Coordiná por WhatsApp", "texto": "Se abre WhatsApp con el pedido escrito. Lo revisás, lo enviás y coordinamos la entrega." }
   ],
+  "panelVentas": true,
   "faq": [
     { "pregunta": "¿A qué zonas envían?", "respuesta": "Resistencia, Fontana, Barranqueras y Puerto Vilelas. El envío es en moto. Si estás en otra zona, consultanos." },
     { "pregunta": "¿Cuánto cuesta el envío?", "respuesta": "Depende de la distancia. Cuando recibimos tu pedido por WhatsApp te pasamos el costo antes de confirmar." },

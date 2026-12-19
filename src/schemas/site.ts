@@ -145,6 +145,9 @@ export const siteSchema = z
     galeria: z.array(foto).optional(),
     testimonios: z.array(z.object({ nombre: z.string(), texto: z.string() })).optional(),
     faq: z.array(z.object({ pregunta: z.string(), respuesta: z.string() })).optional(),
+    // Panel privado en /panel para cargar ventas a mano y ver métricas. Necesita el Worker con
+    // base de datos (worker/index.ts y clients/<cliente>/wrangler.jsonc). Ver docs/PANEL-VENTAS.md.
+    panelVentas: z.boolean().default(false),
   })
   .strict();
 

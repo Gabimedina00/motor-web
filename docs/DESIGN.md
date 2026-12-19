@@ -75,6 +75,7 @@
 
 ## Hosting
 - GitHub (código) + Cloudflare Pages (un proyecto por cliente, gratis para uso comercial).
+- Opcional: **panel de ventas** (`"panelVentas": true`). Necesita Worker con D1 y `clients/<cliente>/wrangler.jsonc`. Ver docs/PANEL-VENTAS.md.
 
 ## Portada, cinta y metadatos
 - `hero.promo`: etiqueta corta arriba del título. `hero.titulo` con `*asteriscos*`: esa parte va resaltada (en esquema oscuro, con degradé cromado). `hero.apoyo`: línea chica debajo de los botones. `hero.botonPrincipal` y `hero.botonWhatsApp` cambian los textos de los botones.

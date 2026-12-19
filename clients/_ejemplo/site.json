@@ -39,6 +39,7 @@
     "pagoConEnvio": ["Transferencia"],
     "localidades": ["Resistencia", "Barranqueras", "Fontana"]
   },
+  "panelVentas": true,
   "faq": [
     { "pregunta": "¿Cuánto cuesta el envío?", "respuesta": "Depende de la distancia. Cuando recibimos tu pedido por WhatsApp te pasamos el costo antes de confirmar." },
     { "pregunta": "¿Cómo pago?", "respuesta": "Con transferencia o en efectivo si retirás en el vivero. Los envíos se pagan solo con transferencia." },

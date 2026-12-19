@@ -1,0 +1,224 @@
+---
+// Panel privado de ventas (/panel). Solo se genera si el cliente tiene "panelVentas": true en
+// site.json. La página es pública pero vacía: los datos llegan del Worker solo con la contraseña.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { site, productos, foto } from '../lib/cliente';
+import { insumosDeVenta } from '../lib/ventas';
+
+export function getStaticPaths() {
+  return site.panelVentas ? [{ params: { panel: 'panel' } }] : [];
+}
+
+const insumos = insumosDeVenta(productos);
+const moneda = site.moneda;
+---
+
+<Base titulo={`Ventas · ${site.nombre}`} privada>
+  <div class="panel" data-moneda={moneda}>
+    <script type="application/json" id="insumos" set:html={JSON.stringify(insumos)} />
+
+    <header class="panel__barra">
+      <div class="contenedor panel__barra-in">
+        <p class="panel__marca">
+          {site.marca.isotipo && <Image src={foto(site.marca.isotipo.foto)} alt="" height={32} />}
+          <span>{site.nombre}</span>
+          <span class="panel__etiqueta">Ventas</span>
+        </p>
+        <button class="boton boton--secundario boton--chico" type="button" id="salir" hidden>Salir</button>
+      </div>
+    </header>
+
+    <!-- Entrada con contraseña -->
+    <main id="contenido">
+      <section class="contenedor entrar" id="entrar" hidden>
+        <form class="tarjeta entrar__form" id="form-entrar">
+          <h1 class="entrar__titulo">Panel de <em>ventas</em></h1>
+          <p class="atenuado">Cargá lo que vendiste y mirá qué sale más.</p>
+          <div class="campo">
+            <label for="clave">Contraseña</label>
+            <input id="clave" name="clave" type="password" autocomplete="current-password" required />
+          </div>
+          <p class="aviso" id="error-entrar" role="alert"></p>
+          <button class="boton" type="submit">Entrar</button>
+        </form>
+      </section>
+
+      <div class="contenedor tablero" id="tablero" hidden>
+        <!-- Cargar una venta -->
+        <section class="tarjeta" aria-labelledby="t-cargar">
+          <h2 id="t-cargar">Cargar venta</h2>
+          <form id="form-venta" class="venta" novalidate>
+            <div class="campo venta__fecha">
+              <label for="fecha">Fecha</label>
+              <input id="fecha" type="date" required />
+            </div>
+            <ol class="lineas" id="lineas"></ol>
+            <button class="boton boton--secundario boton--chico" type="button" id="otra-linea">+ Otro insumo</button>
+            <div class="campo">
+              <label for="nota">Nota <span class="atenuado">(opcional)</span></label>
+              <input id="nota" type="text" maxlength="300" placeholder="Ej.: cliente de Fontana, pagó con transferencia" />
+            </div>
+            <div class="venta__pie">
+              <p class="venta__total">Total <strong id="total-venta">$ 0</strong></p>
+              <button class="boton" type="submit">Guardar venta</button>
+            </div>
+            <p class="aviso" id="estado-venta" role="status"></p>
+          </form>
+        </section>
+
+        <!-- Métricas -->
+        <section aria-labelledby="t-metricas" class="metricas">
+          <div class="metricas__cabeza">
+            <h2 id="t-metricas">Cómo vienen las ventas</h2>
+            <div class="periodos" role="group" aria-label="Período">
+              <button type="button" data-periodo="semana">Esta semana</button>
+              <button type="button" data-periodo="mes" aria-pressed="true">Este mes</button>
+              <button type="button" data-periodo="mes-pasado">Mes pasado</button>
+              <button type="button" data-periodo="anio">Este año</button>
+              <button type="button" data-periodo="todo">Todo</button>
+            </div>
+          </div>
+          <div class="numeros">
+            <div class="numero numero--grande"><p>Vendido</p><strong id="m-total">$ 0</strong></div>
+            <div class="numero"><p>Ventas</p><strong id="m-ventas">0</strong></div>
+            <div class="numero"><p>Promedio por venta</p><strong id="m-promedio">$ 0</strong></div>
+          </div>
+          <div class="graficos">
+            <div class="tarjeta">
+              <h3>Lo más vendido</h3>
+              <ol class="barras" id="m-productos"></ol>
+            </div>
+            <div class="tarjeta" id="m-variantes"></div>
+            <div class="tarjeta">
+              <h3>Mes a mes</h3>
+              <ol class="barras" id="m-meses"></ol>
+            </div>
+          </div>
+          <p class="vacio" id="m-vacio" hidden>Todavía no hay ventas cargadas en este período.</p>
+        </section>
+
+        <!-- Lista de ventas -->
+        <section class="tarjeta" aria-labelledby="t-lista">
+          <div class="lista__cabeza">
+            <h2 id="t-lista">Ventas cargadas</h2>
+            <button class="boton boton--secundario boton--chico" type="button" id="descargar">Descargar planilla</button>
+          </div>
+          <ul class="lista" id="lista"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <template id="tpl-linea">
+    <li class="linea">
+      <div class="campo linea__insumo"><label>Insumo</label><select data-campo="producto" required></select></div>
+      <div class="campo" data-si="color"><label>Color</label><select data-campo="color"></select></div>
+      <div class="campo" data-si="talle"><label>Talle</label><select data-campo="talle"></select></div>
+      <div class="campo"><label>Cantidad <span data-campo="unidad" class="atenuado"></span></label><input data-campo="cantidad" type="number" inputmode="numeric" min="1" step="1" value="1" required /></div>
+      <div class="campo"><label>Cobrado ($)</label><input data-campo="total" type="number" inputmode="numeric" min="0" step="1" required /></div>
+      <button class="linea__quitar" type="button" data-quitar aria-label="Quitar este insumo">✕</button>
+    </li>
+  </template>
+</Base>
+
+<script>
+  import { iniciarPanel } from '../scripts/panel';
+  iniciarPanel();
+</script>
+
+<style>
+  .panel { min-height: 100dvh; background:
+    radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb, var(--brand) 14%, transparent), transparent 60%),
+    var(--surface); }
+  .panel__barra { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 5; }
+  .panel__barra-in { display: flex; align-items: center; justify-content: space-between; min-height: var(--header-h); gap: var(--s3); }
+  .panel__marca { display: flex; align-items: center; gap: var(--s2); font-weight: 700; }
+  .panel__marca img { height: 28px; width: auto; }
+  .panel__etiqueta { background: var(--brand); color: var(--brand-ink); font-size: var(--t-s); padding: 2px var(--s2); border-radius: 999px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .atenuado { color: var(--muted); font-weight: 400; }
+  .aviso { min-height: 1.4em; font-size: var(--t-s); color: var(--muted); }
+  .aviso[data-tipo='error'] { color: var(--error); }
+  .aviso[data-tipo='ok'] { color: var(--brand); }
+
+  .tarjeta { background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--s5); display: grid; gap: var(--s4); align-content: start; }
+  .tarjeta h2 { font-size: var(--t-l); }
+  .tarjeta :global(h3) { font-size: var(--t-base); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+  .entrar { display: grid; place-items: center; min-height: calc(100dvh - var(--header-h)); padding-block: var(--s7); }
+  .entrar__form { width: min(100%, 400px); }
+  .entrar__titulo { font-size: var(--t-xxl); letter-spacing: -0.02em; }
+  .entrar__titulo em { font-style: normal; color: var(--brand); }
+
+  .tablero { display: grid; gap: var(--s6); padding-block: var(--s6) var(--s8); }
+  /* Sin esto, la fila de períodos (que se desliza de costado) ensancha la columna en el celular. */
+  .tablero > *, .metricas > *, .graficos > *, .tarjeta > *, .venta > *, .linea > * { min-width: 0; }
+  .panel :global(.campo select), .panel :global(.campo input) { width: 100%; min-width: 0; }
+
+  .venta { display: grid; gap: var(--s4); }
+  .venta__fecha { max-width: 220px; }
+  .lineas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+  .linea { position: relative; display: grid; gap: var(--s3); grid-template-columns: 1fr 1fr; align-items: end; padding: var(--s4); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .linea__insumo { grid-column: 1 / -1; padding-right: var(--s6); }
+  .linea__quitar { position: absolute; top: var(--s2); right: var(--s2); width: 40px; height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; }
+  .linea__quitar:hover { background: var(--surface-raised); color: var(--ink); }
+  @media (min-width: 900px) {
+    .linea { grid-template-columns: 2fr 1fr 1fr 1fr 1.3fr; padding-right: var(--s7); }
+    .linea__insumo { grid-column: auto; padding-right: 0; }
+  }
+  .venta__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
+  .venta__total { font-size: var(--t-m); color: var(--muted); }
+  .venta__total strong { color: var(--ink); font-size: var(--t-xl); margin-left: var(--s2); }
+
+  .metricas { display: grid; gap: var(--s4); }
+  .metricas__cabeza { display: grid; gap: var(--s3); }
+  .metricas__cabeza h2 { font-size: var(--t-xl); }
+  .periodos { display: flex; gap: var(--s2); overflow-x: auto; padding-bottom: var(--s1); }
+  .periodos button { flex: none; min-height: 40px; padding: 0 var(--s4); border: 1px solid var(--control-border); border-radius: 999px; background: transparent; color: var(--ink); font: 600 var(--t-s) / 1 var(--font-text); cursor: pointer; }
+  .periodos button[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+
+  .numeros { display: grid; gap: var(--s3); grid-template-columns: 1fr 1fr; }
+  .numero { background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--s4); }
+  .numero p { color: var(--muted); font-size: var(--t-s); }
+  .numero strong { display: block; font-size: var(--t-xl); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .numero--grande { grid-column: 1 / -1; background:
+    linear-gradient(135deg, color-mix(in srgb, var(--brand) 22%, var(--surface-alt)), var(--surface-alt) 70%); border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+  .numero--grande strong { font-size: clamp(40px, 9vw, 64px); color: var(--brand); line-height: 1.05; }
+  @media (min-width: 760px) {
+    .numeros { grid-template-columns: 2fr 1fr 1fr; }
+    .numero--grande { grid-column: auto; }
+  }
+
+  .graficos { display: grid; gap: var(--s4); }
+  @media (min-width: 900px) { .graficos { grid-template-columns: 1fr 1fr; align-items: start; } .graficos > :last-child { grid-column: 1 / -1; } }
+  .vacio { color: var(--muted); text-align: center; padding: var(--s5); border: 1px dashed var(--line); border-radius: var(--radius-card); }
+
+  .lista__cabeza { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; }
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; }
+
+  /* Lo que pinta el script (barras, tabla de color y talle, lista) va con :global. */
+  .panel :global(.barras) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+  .panel :global(.barra) { display: grid; gap: var(--s1); }
+  .panel :global(.barra__texto) { display: flex; justify-content: space-between; gap: var(--s3); font-size: var(--t-s); }
+  .panel :global(.barra__texto span:last-child) { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  .panel :global(.barra__pista) { height: 12px; background: var(--surface-raised); border-radius: 4px; overflow: hidden; }
+  .panel :global(.barra__relleno) { height: 100%; background: var(--brand); border-radius: 4px; min-width: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .panel :global(.barra__relleno) { animation: crecer 0.6s cubic-bezier(.2,.8,.2,1) both; transform-origin: left; }
+    @keyframes crecer { from { transform: scaleX(0); } }
+  }
+  .panel :global(.cruce) { width: 100%; border-collapse: separate; border-spacing: 3px; font-size: var(--t-s); }
+  .panel :global(.cruce th) { color: var(--muted); font-weight: 600; text-align: left; padding: var(--s1) var(--s2); }
+  .panel :global(.cruce td) { text-align: center; padding: var(--s2); border-radius: 6px; font-variant-numeric: tabular-nums; font-weight: 700;
+    background: color-mix(in srgb, var(--brand) var(--mezcla, 0%), var(--surface-raised)); }
+  .panel :global(.cruce td[data-claro]) { color: var(--brand-ink); }
+  .panel :global(.cruce td:empty) { background: transparent; }
+  .panel :global(.variante + .variante) { margin-top: var(--s4); }
+  .panel :global(.variante h4) { margin: 0 0 var(--s2); font-size: var(--t-s); }
+  .panel :global(.item) { display: grid; grid-template-columns: 1fr auto; gap: var(--s2) var(--s3); padding-block: var(--s3); border-top: 1px solid var(--line); }
+  .panel :global(.item__fecha) { color: var(--muted); font-size: var(--t-s); }
+  .panel :global(.item__detalle) { grid-column: 1 / -1; font-size: var(--t-s); }
+  .panel :global(.item__total) { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .panel :global(.item__borrar) { justify-self: start; border: 0; background: none; padding: var(--s1) 0; color: var(--muted); text-decoration: underline; font: inherit; font-size: var(--t-s); cursor: pointer; min-height: 32px; }
+  .panel :global(.item__borrar[data-confirmar]) { color: var(--error); font-weight: 700; }
+</style>
