@@ -31,7 +31,7 @@ confirmación pasan fuera de la página.
 2. Copiar `clients/cromo-insumos/wrangler.jsonc` a la carpeta del cliente y cambiar `name`
    (nombre del Worker), la carpeta en `assets.directory` y `database_name`.
 3. En Cloudflare → Workers & Pages → el Worker → **Settings**:
-   - **Variables and Secrets** → Add → Type **Secret**, nombre `PANEL_CLAVE`, valor: una contraseña
+   - **Variables and Secrets** (no las de Build) → Add → Type **Secret**, nombre `PANEL_CLAVE`, valor: una contraseña
      larga (por ejemplo cuatro palabras con números). Guardar.
    - **Build** → **Deploy command**: `npx wrangler deploy -c clients/<cliente>/wrangler.jsonc`
      (el build command queda igual: `CLIENT=<cliente> npm run build`).

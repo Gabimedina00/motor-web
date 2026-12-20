@@ -8,5 +8,7 @@
   "assets": { "directory": "../../dist/cromo-insumos", "binding": "ASSETS" },
   // La base de datos de ventas. Si no existe, wrangler la crea en el primer deploy.
   "d1_databases": [{ "binding": "DB", "database_name": "cromo-ventas" }],
+  // No borrar las variables cargadas a mano en Cloudflare al publicar.
+  "keep_vars": true,
   "observability": { "enabled": true }
 }

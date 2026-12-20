@@ -75,7 +75,9 @@ async function prepararTabla(db: D1) {
 }
 
 async function api(pedido: Request, env: Entorno, ruta: string): Promise<Response> {
-  if (!env.PANEL_CLAVE || !env.DB) return json({ error: 'El panel todavía no está configurado' }, 503);
+  // Mensajes distintos para saber qué falta configurar en Cloudflare (ver docs/PANEL-VENTAS.md).
+  if (!env.PANEL_CLAVE) return json({ error: 'Falta configurar la contraseña del panel (secret PANEL_CLAVE)' }, 503);
+  if (!env.DB) return json({ error: 'Falta conectar la base de datos del panel (D1)' }, 503);
   const metodo = pedido.method;
   // Solo pedidos hechos desde el propio panel (fetch con JSON): frena formularios de otros sitios.
   if (metodo !== 'GET' && !pedido.headers.get('content-type')?.includes('application/json'))
